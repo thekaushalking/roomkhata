@@ -398,6 +398,26 @@
     }
 
     // ==================== GOOGLE SHEETS SYNC ====================
+    function fixDateAndMonth(rawDate, rawMonth) {
+      let d = String(rawDate || "").trim();
+      // Agar YYYY-MM-DD format hai (e.g. 2026-12-03)
+      if (/^\d{4}-\d{2}-\d{2}/.test(d)) {
+        const cleanDate = d.slice(0, 10);
+        return { date: cleanDate, month: cleanDate.slice(0, 7) };
+      }
+      // Agar DD/MM/YYYY ya DD-MM-YYYY format hai (e.g. 03/12/2026)
+      const m = d.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (m) {
+        const day = m[1].padStart(2, "0");
+        const mon = m[2].padStart(2, "0");
+        const yr = m[3];
+        const cleanDate = `${yr}-${mon}-${day}`;
+        return { date: cleanDate, month: `${yr}-${mon}` };
+      }
+      const fallbackMonth = getCurrentMonthStr();
+      return { date: getTodayStr(), month: fallbackMonth };
+    }
+
     async function syncFromSheet() {
       if (!API_URL || API_URL.includes("YAHAN_APNA")) {
         renderAll();
@@ -418,7 +438,15 @@
             localStorage.setItem("rk_categories", JSON.stringify(state.categories));
           }
           if (Array.isArray(data.expenses)) {
-            state.expenses = data.expenses;
+            state.expenses = data.expenses.map(item => {
+              const fixed = fixDateAndMonth(item.date, item.month);
+              return {
+                ...item,
+                date: fixed.date,
+                month: fixed.month,
+                amount: Number(item.amount) || 0
+              };
+            });
             localStorage.setItem("rk_expenses", JSON.stringify(state.expenses));
           }
           renderAll();
@@ -433,7 +461,6 @@
         icon.classList.remove("fa-spin");
       }
     }
-
     async function postToSheet(payload) {
       if (!API_URL || API_URL.includes("YAHAN_APNA")) return;
       try {
@@ -668,6 +695,7 @@
 
       // Sync to Google Sheet in background
       await postToSheet({ action: "addExpenses", items: newEntries });
+      await syncFromSheet();
     }
 
     // ==================== MONTHLY REPORT & CALENDAR ====================
