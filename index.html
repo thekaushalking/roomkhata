@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#4f46e5" />
   <title>RoomKhata — Kaushal & Nakul</title>
 
-  <!-- Custom SVG Logo for Chrome URL Bar & Bookmarks -->
-  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <!-- Custom SVG Logo for Chrome URL Bar -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -15,13 +15,11 @@
 
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   </style>
 </head>
-<body class="text-slate-800 pb-28 md:pb-12">
+<body class="text-slate-800 pb-24 md:pb-12">
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -30,16 +28,18 @@
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">₹</div>
         <div>
           <h1 class="font-bold text-slate-900 leading-tight text-base">RoomKhata</h1>
-          <p class="text-[11px] text-slate-500 font-medium">Kaushal & Nakul</p>
+          <p class="text-[11px] text-slate-500 font-medium">Kaushal Kumar & Nakul Kumar</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Install App Button (Appears in Chrome) -->
         <button id="installBtn" onclick="installPWA()" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
-          <i class="fa-solid fa-download"></i> Install App
+          <i class="fa-solid fa-download"></i> Install
         </button>
-        <button onclick="syncFromSheet()" id="syncBtn" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+        <button onclick="openSyncModal()" class="flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition" title="Configure or Share Sync Link">
+          <i class="fa-solid fa-link"></i> <span class="hidden sm:inline">Sync Setup</span>
+        </button>
+        <button onclick="syncFromSheet(true)" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Sync</span>
         </button>
       </div>
@@ -59,21 +59,21 @@
     </nav>
   </header>
 
-  <!-- Main Container -->
+  <!-- Main Content -->
   <main class="max-w-4xl mx-auto px-4 pt-5">
 
     <!-- ==================== PAGE 1: DASHBOARD ==================== -->
     <section id="page-dashboard" class="space-y-5">
       
-      <!-- Live Current Month Quick Summary -->
+      <!-- Current Month Overview Banner -->
       <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 sm:p-5 text-white shadow-md">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs uppercase tracking-wider font-semibold bg-white/20 px-2.5 py-0.5 rounded-full" id="dashCurrentMonthLabel">This Month</span>
-          <span class="text-xs text-indigo-100" id="dashLeadBadge">Calculating...</span>
+          <span class="text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full" id="dashLeadBadge">Balanced (₹0)</span>
         </div>
         <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center sm:text-left">
           <div class="bg-white/10 rounded-xl p-2.5 sm:p-3">
-            <p class="text-[11px] text-indigo-100">Total Kharch</p>
+            <p class="text-[11px] text-indigo-100">Total Expense</p>
             <p class="text-lg sm:text-2xl font-extrabold mt-0.5" id="dashTotalAmount">₹0</p>
           </div>
           <div class="bg-white/10 rounded-xl p-2.5 sm:p-3">
@@ -87,49 +87,46 @@
         </div>
       </div>
 
-      <!-- 2-STEP EXPENSE ADD BOX -->
+      <!-- 2-STEP QUICK EXPENSE BOX -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <!-- Step Indicator Header -->
         <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span id="stepBadge1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Step 1: Items & Price</span>
+            <span id="stepBadge1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Step 1: Select Items</span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-            <span id="stepBadge2" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600">Step 2: Kisne Kharch Kiya</span>
+            <span id="stepBadge2" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600">Step 2: Paid By</span>
           </div>
-          <button onclick="resetExpenseForm()" class="text-xs text-rose-600 hover:underline font-medium">Clear</button>
+          <button onclick="resetExpenseForm()" class="text-xs text-rose-600 hover:underline font-semibold">Reset</button>
         </div>
 
-        <!-- STEP 1: Category-wise Items List with '+' & Live Price Input -->
+        <!-- STEP 1: Category-wise Item List with '+' Button & Live Total -->
         <div id="expenseStep1" class="p-4 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p class="text-xs text-slate-500">Item ke bagal me <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-indigo-100 text-indigo-700 font-bold">+</span> dabakar price likhein:</p>
+            <p class="text-xs text-slate-500">Tap <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-indigo-100 text-indigo-700 font-bold">+</span> next to an item to enter its price:</p>
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-              <input type="text" id="dashSearchInput" oninput="renderDashboardList()" placeholder="Item khojein..." class="w-full sm:w-52 pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500" />
+              <input type="text" id="dashSearchInput" oninput="renderDashboardList()" placeholder="Search item..." class="w-full sm:w-52 pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
-          <div id="dashboardCategoriesContainer" class="space-y-4 max-h-[52vh] overflow-y-auto pr-1">
-            <!-- Dynamic Categories & Items rendered here -->
-          </div>
+          <div id="dashboardCategoriesContainer" class="space-y-4 max-h-[50vh] overflow-y-auto pr-1"></div>
 
-          <!-- Live Total & Next Button Bar -->
+          <!-- Sticky Live Total & Submit Bar -->
           <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3 bg-white">
             <div>
               <p class="text-[11px] font-medium text-slate-500">Live Total (<span id="selectedItemsCount">0</span> items)</p>
               <p class="text-2xl font-extrabold text-indigo-600" id="liveTotalDisplay">₹0</p>
             </div>
             <button onclick="goToStep2()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold px-5 py-3 rounded-xl shadow-sm transition flex items-center gap-2 text-sm">
-              Next (Step 2) <i class="fa-solid fa-arrow-right"></i>
+              Next Step <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
         </div>
 
-        <!-- STEP 2: Choose Who Spent ("Kaushal Kumar" or "Nakul Kumar") & Date -->
+        <!-- STEP 2: Paid By ("Kaushal Kumar" or "Nakul Kumar") -->
         <div id="expenseStep2" class="hidden p-4 sm:p-6 space-y-5">
           <div class="flex items-center justify-between">
             <button onclick="backToStep1()" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
-              <i class="fa-solid fa-arrow-left"></i> Wapas Step 1 par jayein
+              <i class="fa-solid fa-arrow-left"></i> Back to Items
             </button>
             <div class="flex items-center gap-2">
               <label class="text-xs font-semibold text-slate-600">Date:</label>
@@ -137,35 +134,34 @@
             </div>
           </div>
 
-          <!-- Selected Items Review Box -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
             <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold text-slate-600 uppercase">Selected Items</span>
-              <span class="text-sm font-extrabold text-indigo-600" id="step2TotalPreview">₹0</span>
+              <span class="text-xs font-bold text-slate-600 uppercase">Selected Summary</span>
+              <span class="text-sm font-extrabold text-indigo-600" id="step2TotalPreview">Total: ₹0</span>
             </div>
             <ul id="step2ItemsSummary" class="space-y-1 text-xs text-slate-700"></ul>
           </div>
 
           <div>
-            <p class="text-sm font-bold text-slate-800 mb-3 text-center">Ye kharch kisne kiya hai?</p>
+            <p class="text-sm font-bold text-slate-800 mb-3 text-center">Who paid for this expense?</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button onclick="submitExpense('Kaushal Kumar')" id="btnKaushal" class="group p-4 rounded-2xl border-2 border-indigo-200 hover:border-indigo-600 bg-indigo-50/50 hover:bg-indigo-600 transition flex items-center justify-between">
+              <button onclick="submitExpense('Kaushal Kumar')" class="group p-4 rounded-2xl border-2 border-indigo-200 hover:border-indigo-600 bg-indigo-50/50 hover:bg-indigo-600 transition flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-full bg-indigo-600 group-hover:bg-white text-white group-hover:text-indigo-600 font-bold flex items-center justify-center">KK</div>
                   <div class="text-left">
                     <p class="font-bold text-slate-900 group-hover:text-white text-base">Kaushal Kumar</p>
-                    <p class="text-[11px] text-slate-500 group-hover:text-indigo-100">Tap karke save karein</p>
+                    <p class="text-[11px] text-slate-500 group-hover:text-indigo-100">Tap to confirm & save</p>
                   </div>
                 </div>
                 <i class="fa-solid fa-circle-check text-indigo-400 group-hover:text-white text-xl"></i>
               </button>
 
-              <button onclick="submitExpense('Nakul Kumar')" id="btnNakul" class="group p-4 rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-600 transition flex items-center justify-between">
+              <button onclick="submitExpense('Nakul Kumar')" class="group p-4 rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-600 transition flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-full bg-emerald-600 group-hover:bg-white text-white group-hover:text-emerald-600 font-bold flex items-center justify-center">NK</div>
                   <div class="text-left">
                     <p class="font-bold text-slate-900 group-hover:text-white text-base">Nakul Kumar</p>
-                    <p class="text-[11px] text-slate-500 group-hover:text-emerald-100">Tap karke save karein</p>
+                    <p class="text-[11px] text-slate-500 group-hover:text-emerald-100">Tap to confirm & save</p>
                   </div>
                 </div>
                 <i class="fa-solid fa-circle-check text-emerald-400 group-hover:text-white text-xl"></i>
@@ -175,11 +171,11 @@
         </div>
       </div>
 
-      <!-- Recent 5 Entries Preview -->
+      <!-- Recent Transactions -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Aaj / Haal ke Kharch</h3>
-          <button onclick="switchTab('report')" class="text-xs font-semibold text-indigo-600 hover:underline">Poori Report Dekhein</button>
+          <h3 class="text-sm font-bold text-slate-800">Recent Expenses</h3>
+          <button onclick="switchTab('report')" class="text-xs font-semibold text-indigo-600 hover:underline">View Full Report</button>
         </div>
         <div id="recentTransactionsList" class="divide-y divide-slate-100 text-xs"></div>
       </div>
@@ -188,22 +184,21 @@
     <!-- ==================== PAGE 2: MONTHLY REPORT ==================== -->
     <section id="page-report" class="hidden space-y-5">
       
-      <!-- Month Selector Header -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900">Monthly Expense Report</h2>
-          <p class="text-xs text-slate-500">Har mahine ki 1 tarikh ko naya report automatically shuru hota hai</p>
+          <p class="text-xs text-slate-500">Auto-resets on the 1st of every month; all past months are archived</p>
         </div>
         <div class="flex items-center gap-2">
-          <label class="text-xs font-semibold text-slate-600">Month:</label>
+          <label class="text-xs font-semibold text-slate-600">Select Month:</label>
           <select id="reportMonthSelect" onchange="renderMonthlyReport()" class="bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none"></select>
         </div>
       </div>
 
-      <!-- Live Comparison Card (Kaushal vs Nakul) -->
+      <!-- Live Comparison Card -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-800">Kaushal vs Nakul — Live Comparison</h3>
+          <h3 class="text-sm font-bold text-slate-800">Kaushal vs Nakul — Live Standing</h3>
           <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800" id="repTotalPill">Total: ₹0</span>
         </div>
 
@@ -218,20 +213,17 @@
           </div>
         </div>
 
-        <!-- Difference Banner -->
-        <div id="repDifferenceBanner" class="p-3.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+        <div class="p-3.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-2.5">
           <i class="fa-solid fa-scale-balanced text-amber-400 text-base"></i>
-          <span id="repDifferenceText">Dono ka kharch barabar hai (₹0).</span>
+          <span id="repDifferenceText">Both roommates have spent equally (₹0 difference).</span>
         </div>
       </div>
 
-      <!-- Interactive Calendar Feature -->
+      <!-- Date-wise Calendar -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-slate-800"><i class="fa-regular fa-calendar-days text-indigo-600 mr-1.5"></i>Date-wise Expense Calendar</h3>
-            <p class="text-[11px] text-slate-500">Kisi bhi date par click karke us din ka poora hisab dekhein</p>
-          </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-800"><i class="fa-regular fa-calendar-days text-indigo-600 mr-1.5"></i>Expense Calendar</h3>
+          <p class="text-[11px] text-slate-500">Tap any date to view all items purchased on that day</p>
         </div>
 
         <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">
@@ -239,26 +231,73 @@
         </div>
         <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
 
-        <!-- Selected Date Details Box -->
-        <div id="calendarDateDetails" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-          <p class="text-xs font-bold text-slate-700 mb-2" id="selectedDateTitle">Kisi date par click karein</p>
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <p class="text-xs font-bold text-slate-700 mb-2" id="selectedDateTitle">Select a date</p>
           <div id="selectedDateItems" class="space-y-1.5 text-xs text-slate-600"></div>
         </div>
       </div>
 
-      <!-- Category-wise & Item-wise Report -->
+      <!-- Category-wise & Clickable Item-wise Breakdown -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Category Wise -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Category-wise Kharch</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Category-wise Breakdown</h3>
           <div id="categoryReportList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Item Wise -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Har Ek Item par Kharch (Item-wise)</h3>
-          <div id="itemReportList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Item-wise Breakdown</h3>
+            <span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Tap item for full history</span>
+          </div>
+          <div id="itemReportList" class="space-y-1.5 max-h-80 overflow-y-auto pr-1"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2B: ITEM HISTORY PAGE ==================== -->
+    <section id="page-item-history" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="switchTab('report')" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl transition">
+            <i class="fa-solid fa-arrow-left"></i> Back to Monthly Report
+          </button>
+          <span class="text-xs font-semibold text-slate-500" id="histCategoryBadge">Category</span>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900" id="histItemTitle">Item Name</h2>
+            <p class="text-xs text-slate-500">Complete purchase timeline across all dates</p>
+          </div>
+          <div class="flex gap-2">
+            <div class="bg-indigo-50 border border-indigo-100 px-3 py-2 rounded-xl text-right">
+              <p class="text-[10px] font-semibold text-indigo-600 uppercase">Selected Month</p>
+              <p class="text-sm font-extrabold text-indigo-950" id="histMonthTotal">₹0</p>
+            </div>
+            <div class="bg-slate-900 text-white px-3 py-2 rounded-xl text-right">
+              <p class="text-[10px] font-semibold text-slate-300 uppercase">All-Time Total</p>
+              <p class="text-sm font-extrabold" id="histAllTimeTotal">₹0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Person Split for this Item -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+            <span class="font-semibold text-slate-600">Kaushal Kumar (All-Time)</span>
+            <span class="font-extrabold text-indigo-700" id="histKaushalTotal">₹0</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+            <span class="font-semibold text-slate-600">Nakul Kumar (All-Time)</span>
+            <span class="font-extrabold text-emerald-700" id="histNakulTotal">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Chronological Table/List of Item Purchases -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Complete Purchase History (<span id="histCount">0</span> entries)</h3>
+        <div id="histTimelineList" class="divide-y divide-slate-100"></div>
       </div>
     </section>
 
@@ -266,24 +305,48 @@
     <section id="page-list" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Category & Items Manage Karein</h2>
-          <p class="text-xs text-slate-500">Yahan add ya delete karne par Dashboard me bhi automatically update ho jayega</p>
+          <h2 class="text-base font-bold text-slate-900">Manage Categories & Items</h2>
+          <p class="text-xs text-slate-500">Changes here automatically update the Dashboard and sync across devices</p>
         </div>
 
-        <!-- Add New Category Form -->
         <div class="flex gap-2">
-          <input type="text" id="newCategoryInput" placeholder="Nayi category ka naam (e.g. Medical, Travel)" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-600" />
+          <input type="text" id="newCategoryInput" placeholder="New category name (e.g. Medical, Travel)" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-600" />
           <button onclick="addNewCategory()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shrink-0">
             + Add Category
           </button>
         </div>
       </div>
 
-      <!-- Categories & Items Editor Cards -->
       <div id="listManagerContainer" class="space-y-4"></div>
     </section>
 
   </main>
+
+  <!-- Sync Setup & Magic Share Link Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-cloud-arrow-up text-indigo-600 mr-1.5"></i>Google Sheet Sync Setup</h3>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-bold text-slate-700">Google Apps Script Web App URL:</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-600" />
+        <button onclick="saveApiUrlFromModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
+          Save & Sync Now
+        </button>
+      </div>
+
+      <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3.5 space-y-2">
+        <p class="text-xs font-bold text-indigo-900">Easy Multi-Device Sync Link</p>
+        <p class="text-[11px] text-indigo-700">Copy this Magic Link and open it on your phone or your roommate's phone—it will auto-connect without any setup:</p>
+        <button onclick="copyMagicSyncLink()" class="w-full bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i> Copy Magic Device Sync Link
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30">
@@ -293,7 +356,7 @@
     </button>
     <button onclick="switchTab('report')" id="mob-tab-report" class="flex flex-col items-center gap-1 text-slate-400 text-xs font-semibold">
       <i class="fa-solid fa-chart-pie text-base"></i>
-      <span>Monthly Report</span>
+      <span>Report</span>
     </button>
     <button onclick="switchTab('list')" id="mob-tab-list" class="flex flex-col items-center gap-1 text-slate-400 text-xs font-semibold">
       <i class="fa-solid fa-list-check text-base"></i>
@@ -305,20 +368,32 @@
   <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
   <script>
-    // ==================== CONFIGURATION ====================
-    const API_URL = "https://script.google.com/macros/s/AKfycbxfwFfWfi0nmuDmXB_IffbcWKhscsZ9MLOjheO972ssY4MA1iXHC66EXVoyQ7r7aJCN/exec";
+    // Optional: Paste your Google Apps Script URL below, OR configure it directly inside the app via "Sync Setup"
+    const DEFAULT_API_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
 
-    // ==================== STATE ====================
+    function getApiUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramApi = urlParams.get("api");
+      if (paramApi && paramApi.startsWith("https://script.google.com/")) {
+        localStorage.setItem("rk_api_url", paramApi);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      const saved = localStorage.getItem("rk_api_url");
+      if (saved && saved.startsWith("https://")) return saved;
+      if (DEFAULT_API_URL.startsWith("https://")) return DEFAULT_API_URL;
+      return "";
+    }
+
     let state = {
       categories: JSON.parse(localStorage.getItem("rk_categories")) || {
-        "Sabzi & Fal": ["Aloo", "Pyaz", "Tamatar", "Hari Sabzi"],
-        "Ration & Kirana": ["Aata", "Chawal", "Dal", "Tel & Masale"],
-        "Dairy & Nashta": ["Doodh", "Bread", "Anda", "Chai Patti & Cheeni"],
-        "Bills & Room": ["Bijli Bill", "Gas Cylinder", "Wi-Fi", "Safai Saaman"]
+        "Vegetables & Fruits": ["Potatoes", "Onions", "Tomatoes", "Green Veggies"],
+        "Groceries & Ration": ["Atta (Flour)", "Rice", "Dal", "Oil & Spices"],
+        "Dairy & Breakfast": ["Milk", "Bread", "Eggs", "Tea & Sugar"],
+        "Bills & Room": ["Electricity Bill", "Gas Cylinder", "Wi-Fi", "Cleaning Supplies"]
       },
       expenses: JSON.parse(localStorage.getItem("rk_expenses")) || [],
-      openInputs: {}, // { "Category||Item": true }
-      draftPrices: {}, // { "Category||Item": 120 }
+      openInputs: {},
+      draftPrices: {},
       selectedDateForCal: getTodayStr()
     };
 
@@ -329,7 +404,15 @@
     }
 
     function getCurrentMonthStr() {
-      return getTodayStr().slice(0, 7); // Automatically switches on 1st of every month
+      return getTodayStr().slice(0, 7);
+    }
+
+    function normalizeDate(raw) {
+      const s = String(raw || "").replace(/^'/, "").trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      return getTodayStr();
     }
 
     function showToast(msg) {
@@ -339,7 +422,7 @@
       setTimeout(() => t.classList.add("opacity-0"), 2800);
     }
 
-    // ==================== PWA & CHROME INSTALL SETUP ====================
+    // ==================== PWA & CHROME INSTALL ====================
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -353,14 +436,11 @@
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("installBtn").classList.add("hidden");
-      }
+      if (outcome === "accepted") document.getElementById("installBtn").classList.add("hidden");
       deferredPrompt = null;
     }
 
     function setupPWAManifestAndSW() {
-      // Generate PNG App Icon via Canvas for Chrome Install
       const canvas = document.createElement("canvas");
       canvas.width = 512; canvas.height = 512;
       const ctx = canvas.getContext("2d");
@@ -373,7 +453,6 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("₹", 256, 275);
-      const iconDataUrl = canvas.toDataURL("image/png");
 
       const manifest = {
         name: "RoomKhata — Kaushal & Nakul",
@@ -382,118 +461,165 @@
         display: "standalone",
         background_color: "#f8fafc",
         theme_color: "#4f46e5",
-        icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
+        icons: [{ src: canvas.toDataURL("image/png"), sizes: "512x512", type: "image/png" }]
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
       const link = document.createElement("link");
       link.rel = "manifest";
-      link.href = URL.createObjectURL(blob);
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
       document.head.appendChild(link);
 
       if ("serviceWorker" in navigator) {
-        const swCode = `self.addEventListener('fetch', e => {});`;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swBlob = new Blob([`self.addEventListener('fetch', e => {});`], { type: "application/javascript" });
         navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
     }
 
-    // ==================== GOOGLE SHEETS SYNC ====================
-    function fixDateAndMonth(rawDate, rawMonth) {
-      let d = String(rawDate || "").trim();
-      // Agar YYYY-MM-DD format hai (e.g. 2026-12-03)
-      if (/^\d{4}-\d{2}-\d{2}/.test(d)) {
-        const cleanDate = d.slice(0, 10);
-        return { date: cleanDate, month: cleanDate.slice(0, 7) };
-      }
-      // Agar DD/MM/YYYY ya DD-MM-YYYY format hai (e.g. 03/12/2026)
-      const m = d.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (m) {
-        const day = m[1].padStart(2, "0");
-        const mon = m[2].padStart(2, "0");
-        const yr = m[3];
-        const cleanDate = `${yr}-${mon}-${day}`;
-        return { date: cleanDate, month: `${yr}-${mon}` };
-      }
-      const fallbackMonth = getCurrentMonthStr();
-      return { date: getTodayStr(), month: fallbackMonth };
+    // ==================== SYNC MODAL & MAGIC LINK ====================
+    function openSyncModal() {
+      document.getElementById("apiUrlInput").value = getApiUrl();
+      document.getElementById("syncModal").classList.remove("hidden");
     }
 
-    async function syncFromSheet() {
-      if (!API_URL || API_URL.includes("YAHAN_APNA")) {
+    function closeSyncModal() {
+      document.getElementById("syncModal").classList.add("hidden");
+    }
+
+    function saveApiUrlFromModal() {
+      const val = document.getElementById("apiUrlInput").value.trim();
+      if (!val.startsWith("https://script.google.com/")) {
+        showToast("Please enter a valid Google Apps Script /exec URL");
+        return;
+      }
+      localStorage.setItem("rk_api_url", val);
+      closeSyncModal();
+      syncFromSheet(true);
+    }
+
+    function copyMagicSyncLink() {
+      const api = document.getElementById("apiUrlInput").value.trim() || getApiUrl();
+      if (!api) {
+        showToast("Save your Google Script URL first!");
+        return;
+      }
+      const magicUrl = `${window.location.origin}${window.location.pathname}?api=${encodeURIComponent(api)}`;
+      navigator.clipboard.writeText(magicUrl).then(() => {
+        showToast("Magic Sync Link copied! Send it to your roommate.");
+      });
+    }
+
+    // ==================== DUAL-FALLBACK GOOGLE SHEET SYNC ====================
+    function jsonpRequest(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "rk_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error("JSONP Timeout"));
+        }, 12000);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error("JSONP Network Error"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncFromSheet(showNotification = false) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
         renderAll();
         return;
       }
       const icon = document.getElementById("syncIcon");
       icon.classList.add("fa-spin");
+
       try {
-        const freshUrl = `${API_URL}?t=${Date.now()}`;
-        const res = await fetch(freshUrl, {
-          method: "GET",
-          redirect: "follow"
-        });
-        const data = await res.json();
-        if (data.status === "ok") {
+        let data;
+        try {
+          const res = await fetch(`${apiUrl}?t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          data = await res.json();
+        } catch (fetchErr) {
+          // Fallback to JSONP if browser blocks fetch CORS
+          data = await jsonpRequest(apiUrl);
+        }
+
+        if (data && data.status === "ok") {
           if (data.categories && Object.keys(data.categories).length > 0) {
             state.categories = data.categories;
             localStorage.setItem("rk_categories", JSON.stringify(state.categories));
           }
           if (Array.isArray(data.expenses)) {
-            state.expenses = data.expenses.map(item => {
-              const fixed = fixDateAndMonth(item.date, item.month);
+            state.expenses = data.expenses.map(e => {
+              const cleanDate = normalizeDate(e.date);
               return {
-                ...item,
-                date: fixed.date,
-                month: fixed.month,
-                amount: Number(item.amount) || 0
+                ...e,
+                date: cleanDate,
+                month: cleanDate.slice(0, 7),
+                amount: Number(e.amount) || 0
               };
             });
             localStorage.setItem("rk_expenses", JSON.stringify(state.expenses));
           }
           renderAll();
-          showToast(`Sync complete! (${state.expenses.length} entries loaded)`);
-        } else {
-          showToast("Script Error: " + (data.message || "Unknown error"));
+          if (showNotification) showToast(`Synced! (${state.expenses.length} total records)`);
         }
       } catch (err) {
-        console.error("GET Sync error:", err);
-        showToast("Sync fail: URL ya permission check karein");
+        if (showNotification) showToast("Sync failed. Check Sync Setup URL & permissions.");
       } finally {
         icon.classList.remove("fa-spin");
       }
     }
-    async function postToSheet(payload) {
-      if (!API_URL || API_URL.includes("YAHAN_APNA")) return;
+
+    async function pushToSheet(action, payloadObj) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) return;
       try {
-        const res = await fetch(API_URL, {
+        await fetch(apiUrl, {
           method: "POST",
           redirect: "follow",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action,
+            items: action === "addExpenses" ? payloadObj : undefined,
+            categories: action === "saveCategories" ? payloadObj : undefined
+          })
         });
-        const result = await res.json();
-        if (result.status !== "saved" && result.status !== "updated") {
-          showToast("Warning: Google Sheet me save nahi ho paya!");
-        }
       } catch (err) {
-        console.error("Sync error:", err);
-        showToast("Sheet save error: Internet ya Script URL check karein");
+        // Fallback GET write via JSONP if POST fails on strict mobile webviews
+        const encoded = encodeURIComponent(JSON.stringify(payloadObj));
+        await jsonpRequest(`${apiUrl}?action=${action}&payload=${encoded}`).catch(() => {});
       }
+      await syncFromSheet(false);
     }
 
     // ==================== NAVIGATION ====================
     function switchTab(tab) {
-      ["dashboard", "report", "list"].forEach(t => {
+      ["dashboard", "report", "item-history", "list"].forEach(t => {
         document.getElementById(`page-${t}`).classList.toggle("hidden", t !== tab);
-        
+      });
+
+      ["dashboard", "report", "list"].forEach(t => {
+        const active = (t === tab) || (t === "report" && tab === "item-history");
         const deskBtn = document.getElementById(`desk-tab-${t}`);
-        deskBtn.className = t === tab
+        deskBtn.className = active
           ? "py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2"
           : "py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2";
 
         const mobBtn = document.getElementById(`mob-tab-${t}`);
-        mobBtn.className = t === tab
+        mobBtn.className = active
           ? "flex flex-col items-center gap-1 text-indigo-600 text-xs font-bold"
           : "flex flex-col items-center gap-1 text-slate-400 text-xs font-semibold";
       });
@@ -508,8 +634,8 @@
     // ==================== DASHBOARD LOGIC ====================
     function updateDashboardSummary() {
       const curMonth = getCurrentMonthStr();
-      const monthName = new Date(curMonth + "-01").toLocaleString("en-IN", { month: "long", year: "numeric" });
-      document.getElementById("dashCurrentMonthLabel").textContent = monthName;
+      const monthLabel = new Date(curMonth + "-01").toLocaleString("en-US", { month: "long", year: "numeric" });
+      document.getElementById("dashCurrentMonthLabel").textContent = monthLabel;
 
       const monthly = state.expenses.filter(e => e.month === curMonth);
       const kaushal = monthly.filter(e => e.person === "Kaushal Kumar").reduce((s, e) => s + e.amount, 0);
@@ -522,15 +648,14 @@
 
       const diff = Math.abs(kaushal - nakul);
       const badge = document.getElementById("dashLeadBadge");
-      if (diff === 0) badge.textContent = "Dono barabar (₹0)";
-      else if (kaushal > nakul) badge.textContent = `Kaushal ₹${diff} aage`;
-      else badge.textContent = `Nakul ₹${diff} aage`;
+      if (diff === 0) badge.textContent = "Balanced (₹0)";
+      else if (kaushal > nakul) badge.textContent = `Kaushal +₹${diff} ahead`;
+      else badge.textContent = `Nakul +₹${diff} ahead`;
 
-      // Recent 5 transactions
       const recentBox = document.getElementById("recentTransactionsList");
-      const sorted = [...monthly].reverse().slice(0, 5);
+      const sorted = [...monthly].reverse().slice(0, 6);
       if (sorted.length === 0) {
-        recentBox.innerHTML = `<p class="text-slate-400 py-3 text-center">Is mahine abhi koi kharch add nahi hua hai.</p>`;
+        recentBox.innerHTML = `<p class="text-slate-400 py-3 text-center">No expenses recorded for this month yet.</p>`;
       } else {
         recentBox.innerHTML = sorted.map(e => `
           <div class="py-2.5 flex items-center justify-between">
@@ -575,7 +700,7 @@
                     ${isOpen ? `
                       <div class="mt-2 pt-2 border-t border-slate-100 flex items-center gap-2">
                         <span class="text-xs font-bold text-slate-500">₹</span>
-                        <input type="number" inputmode="decimal" min="0" placeholder="Price likhein..." value="${val}"
+                        <input type="number" inputmode="decimal" min="0" placeholder="Enter price..." value="${val}"
                           id="input-${btoa(encodeURIComponent(key))}"
                           oninput="updateDraftPrice('${cat.replace(/'/g, "\\'")}', '${item.replace(/'/g, "\\'")}', this.value)"
                           class="w-full text-sm font-bold text-indigo-700 bg-indigo-50/50 border border-indigo-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600" />
@@ -589,7 +714,7 @@
         `;
       });
 
-      container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">Koi item nahi mila. List Manager se add karein.</p>`;
+      container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No matching items found. Add items in List Manager.</p>`;
       recalculateLiveTotal();
     }
 
@@ -611,11 +736,8 @@
     function updateDraftPrice(cat, item, value) {
       const key = `${cat}||${item}`;
       const num = parseFloat(value);
-      if (!isNaN(num) && num > 0) {
-        state.draftPrices[key] = num;
-      } else {
-        delete state.draftPrices[key];
-      }
+      if (!isNaN(num) && num > 0) state.draftPrices[key] = num;
+      else delete state.draftPrices[key];
       recalculateLiveTotal();
     }
 
@@ -629,25 +751,22 @@
     function goToStep2() {
       const keys = Object.keys(state.draftPrices);
       if (keys.length === 0) {
-        showToast("Pehle kam se kam 1 item ka price likhein!");
+        showToast("Please enter price for at least 1 item first.");
         return;
       }
       document.getElementById("expenseStep1").classList.add("hidden");
       document.getElementById("expenseStep2").classList.remove("hidden");
       document.getElementById("stepBadge1").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700";
       document.getElementById("stepBadge2").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white";
-
       document.getElementById("expenseDateInput").value = getTodayStr();
 
       let total = 0;
-      const summaryHtml = keys.map(k => {
+      document.getElementById("step2ItemsSummary").innerHTML = keys.map(k => {
         const [cat, item] = k.split("||");
         const amt = state.draftPrices[k];
         total += amt;
         return `<li class="flex justify-between"><span>${item} <span class="text-slate-400">(${cat})</span></span><span class="font-bold">₹${amt}</span></li>`;
       }).join("");
-
-      document.getElementById("step2ItemsSummary").innerHTML = summaryHtml;
       document.getElementById("step2TotalPreview").textContent = `Total: ₹${total}`;
     }
 
@@ -687,18 +806,15 @@
       state.expenses.push(...newEntries);
       localStorage.setItem("rk_expenses", JSON.stringify(state.expenses));
 
-      showToast(`${personName} ke naam ₹${newEntries.reduce((s, x) => s + x.amount, 0)} save ho gaya!`);
+      const sumAdded = newEntries.reduce((s, x) => s + x.amount, 0);
+      showToast(`₹${sumAdded} saved under ${personName}!`);
       resetExpenseForm();
-      updateDashboardSummary();
-      populateMonthDropdown();
-      renderMonthlyReport();
+      renderAll();
 
-      // Sync to Google Sheet in background
-      await postToSheet({ action: "addExpenses", items: newEntries });
-      await syncFromSheet();
+      await pushToSheet("addExpenses", newEntries);
     }
 
-    // ==================== MONTHLY REPORT & CALENDAR ====================
+    // ==================== MONTHLY REPORT & ITEM HISTORY ====================
     function populateMonthDropdown() {
       const select = document.getElementById("reportMonthSelect");
       const currentM = getCurrentMonthStr();
@@ -707,7 +823,7 @@
 
       const prevVal = select.value;
       select.innerHTML = sortedMonths.map(m => {
-        const label = new Date(m + "-01").toLocaleString("en-IN", { month: "long", year: "numeric" });
+        const label = new Date(m + "-01").toLocaleString("en-US", { month: "long", year: "numeric" });
         return `<option value="${m}">${label} ${m === currentM ? "(Current)" : ""}</option>`;
       }).join("");
 
@@ -726,30 +842,32 @@
       document.getElementById("repKaushalTotal").textContent = `₹${kaushal}`;
       document.getElementById("repNakulTotal").textContent = `₹${nakul}`;
 
-      // Live Difference Report
       const diff = Math.abs(kaushal - nakul);
       const diffText = document.getElementById("repDifferenceText");
       if (diff === 0) {
-        diffText.textContent = "Is mahine dono ka kharch bilkul barabar hai (₹0 difference).";
+        diffText.textContent = "Both roommates have spent equally this month (₹0 difference).";
       } else if (kaushal > nakul) {
-        diffText.textContent = `Kaushal Kumar ne Nakul Kumar se ₹${diff} zyada kharch kiya hai.`;
+        diffText.textContent = `Kaushal Kumar has spent ₹${diff} more than Nakul Kumar.`;
       } else {
-        diffText.textContent = `Nakul Kumar ne Kaushal Kumar se ₹${diff} zyada kharch kiya hai.`;
+        diffText.textContent = `Nakul Kumar has spent ₹${diff} more than Kaushal Kumar.`;
       }
 
-      // Category-wise breakdown
+      // Category & Item Aggregation
       const catTotals = {};
-      const itemTotals = {};
+      const itemMap = {}; // key: "item||category"
+
       filtered.forEach(e => {
         catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
-        const itemKey = `${e.item} (${e.category})`;
-        itemTotals[itemKey] = (itemTotals[itemKey] || 0) + e.amount;
+        const k = `${e.item}||${e.category}`;
+        if (!itemMap[k]) itemMap[k] = { item: e.item, category: e.category, amount: 0, count: 0 };
+        itemMap[k].amount += e.amount;
+        itemMap[k].count += 1;
       });
 
       const catContainer = document.getElementById("categoryReportList");
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       catContainer.innerHTML = catEntries.length === 0
-        ? `<p class="text-xs text-slate-400">Is mahine koi data nahi hai.</p>`
+        ? `<p class="text-xs text-slate-400">No expenses recorded for this month.</p>`
         : catEntries.map(([cat, amt]) => {
             const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
             return `
@@ -765,19 +883,72 @@
             `;
           }).join("");
 
-      // Item-wise breakdown
+      // Clickable Item-wise List -> Opens Item History Page
       const itemContainer = document.getElementById("itemReportList");
-      const itemEntries = Object.entries(itemTotals).sort((a, b) => b[1] - a[1]);
+      const itemEntries = Object.values(itemMap).sort((a, b) => b.amount - a.amount);
       itemContainer.innerHTML = itemEntries.length === 0
-        ? `<p class="text-xs text-slate-400">Is mahine koi item kharch nahi hua.</p>`
-        : itemEntries.map(([label, amt]) => `
-            <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
-              <span class="font-medium text-slate-700">${label}</span>
-              <span class="font-bold text-slate-900">₹${amt}</span>
-            </div>
+        ? `<p class="text-xs text-slate-400">No items purchased this month.</p>`
+        : itemEntries.map(obj => `
+            <button onclick="openItemHistory('${obj.item.replace(/'/g, "\\'")}', '${obj.category.replace(/'/g, "\\'")}')" 
+              class="w-full flex items-center justify-between text-xs p-2.5 rounded-xl border border-slate-100 hover:border-indigo-300 hover:bg-indigo-50/60 transition text-left group">
+              <div>
+                <p class="font-bold text-slate-800 group-hover:text-indigo-700">${obj.item} <span class="text-[10px] font-normal text-slate-400">(${obj.category})</span></p>
+                <p class="text-[10px] text-slate-500">${obj.count} purchase(s) this month</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-slate-900">₹${obj.amount}</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 group-hover:text-indigo-600"></i>
+              </div>
+            </button>
           `).join("");
 
       renderCalendar(selectedMonth, filtered);
+    }
+
+    function openItemHistory(itemName, categoryName) {
+      const selectedMonth = document.getElementById("reportMonthSelect").value || getCurrentMonthStr();
+      const allMatches = state.expenses
+        .filter(e => e.item.toLowerCase() === itemName.toLowerCase())
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const monthTotal = allMatches.filter(e => e.month === selectedMonth).reduce((s, e) => s + e.amount, 0);
+      const allTimeTotal = allMatches.reduce((s, e) => s + e.amount, 0);
+      const kaushalTotal = allMatches.filter(e => e.person === "Kaushal Kumar").reduce((s, e) => s + e.amount, 0);
+      const nakulTotal = allMatches.filter(e => e.person === "Nakul Kumar").reduce((s, e) => s + e.amount, 0);
+
+      document.getElementById("histCategoryBadge").textContent = categoryName;
+      document.getElementById("histItemTitle").textContent = itemName;
+      document.getElementById("histMonthTotal").textContent = `₹${monthTotal}`;
+      document.getElementById("histAllTimeTotal").textContent = `₹${allTimeTotal}`;
+      document.getElementById("histKaushalTotal").textContent = `₹${kaushalTotal}`;
+      document.getElementById("histNakulTotal").textContent = `₹${nakulTotal}`;
+      document.getElementById("histCount").textContent = allMatches.length;
+
+      const listEl = document.getElementById("histTimelineList");
+      if (allMatches.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No history found for this item.</p>`;
+      } else {
+        listEl.innerHTML = allMatches.map(e => {
+          const prettyDate = new Date(e.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+          const isKaushal = e.person === "Kaushal Kumar";
+          return `
+            <div class="py-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full ${isKaushal ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'} text-xs font-bold flex items-center justify-center">
+                  ${isKaushal ? 'KK' : 'NK'}
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800">${prettyDate} <span class="font-normal text-slate-400">(${e.date})</span></p>
+                  <p class="text-[11px] text-slate-500">Paid by <b>${e.person}</b> • ${e.category}</p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-slate-900">₹${e.amount}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      switchTab("item-history");
     }
 
     function renderCalendar(monthStr, monthExpenses) {
@@ -796,9 +967,7 @@
 
       const grid = document.getElementById("calendarGrid");
       let cells = "";
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div></div>`;
-      }
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${monthStr}-${String(d).padStart(2, "0")}`;
         const amt = dailyTotals[dStr] || 0;
@@ -817,12 +986,12 @@
 
     function selectCalendarDate(dateStr) {
       state.selectedDateForCal = dateStr;
-      document.getElementById("selectedDateTitle").textContent = `Date: ${dateStr} ka Kharch`;
+      document.getElementById("selectedDateTitle").textContent = `Expenses on ${dateStr}`;
       const dayItems = state.expenses.filter(e => e.date === dateStr);
       const box = document.getElementById("selectedDateItems");
 
       if (dayItems.length === 0) {
-        box.innerHTML = `<p class="text-slate-400">Is date ko koi kharch record nahi hai.</p>`;
+        box.innerHTML = `<p class="text-slate-400">No expenses recorded on this date.</p>`;
       } else {
         const daySum = dayItems.reduce((s, e) => s + e.amount, 0);
         box.innerHTML = dayItems.map(e => `
@@ -833,16 +1002,14 @@
             </div>
             <span class="font-bold text-indigo-600">₹${e.amount}</span>
           </div>
-        `).join("") + `<div class="text-right font-bold text-slate-800 pt-1">Din ka Total: ₹${daySum}</div>`;
+        `).join("") + `<div class="text-right font-bold text-slate-800 pt-1">Day Total: ₹${daySum}</div>`;
       }
     }
 
-    // ==================== LIST MANAGER LOGIC ====================
+    // ==================== LIST MANAGER ====================
     function renderListManager() {
       const container = document.getElementById("listManagerContainer");
-      const cats = Object.keys(state.categories);
-
-      container.innerHTML = cats.map(cat => `
+      container.innerHTML = Object.keys(state.categories).map(cat => `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h3 class="text-sm font-bold text-indigo-700">${cat}</h3>
@@ -863,7 +1030,7 @@
           </div>
 
           <div class="flex gap-2 pt-1">
-            <input type="text" id="newItem-${btoa(encodeURIComponent(cat))}" placeholder="${cat} me naya item add karein..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-600" />
+            <input type="text" id="newItem-${btoa(encodeURIComponent(cat))}" placeholder="Add item to ${cat}..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-600" />
             <button onclick="addItemToCategory('${cat.replace(/'/g, "\\'")}')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
               + Add Item
             </button>
@@ -877,13 +1044,13 @@
       const name = inp.value.trim();
       if (!name) return;
       if (state.categories[name]) {
-        showToast("Ye category pehle se maujood hai!");
+        showToast("Category already exists!");
         return;
       }
       state.categories[name] = [];
       inp.value = "";
       await saveAndSyncCategories();
-      showToast(`"${name}" category add ho gayi!`);
+      showToast(`Category "${name}" added!`);
     }
 
     async function addItemToCategory(cat) {
@@ -894,7 +1061,7 @@
         state.categories[cat].push(itemName);
         inp.value = "";
         await saveAndSyncCategories();
-        showToast(`"${itemName}" add ho gaya!`);
+        showToast(`Item "${itemName}" added!`);
       }
     }
 
@@ -904,7 +1071,7 @@
     }
 
     async function deleteCategory(cat) {
-      if (!confirm(`Kya aap "${cat}" category ko hatana chahte hain?`)) return;
+      if (!confirm(`Delete category "${cat}"?`)) return;
       delete state.categories[cat];
       await saveAndSyncCategories();
     }
@@ -913,7 +1080,7 @@
       localStorage.setItem("rk_categories", JSON.stringify(state.categories));
       renderListManager();
       renderDashboardList();
-      await postToSheet({ action: "saveCategories", categories: state.categories });
+      await pushToSheet("saveCategories", state.categories);
     }
 
     function renderAll() {
@@ -924,11 +1091,10 @@
       renderListManager();
     }
 
-    // ==================== INIT ====================
     window.addEventListener("DOMContentLoaded", () => {
       setupPWAManifestAndSW();
       renderAll();
-      syncFromSheet();
+      syncFromSheet(false);
     });
   </script>
 </body>
