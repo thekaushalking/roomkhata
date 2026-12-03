@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#4f46e5" />
   <title>RoomKhata — Kaushal & Nakul</title>
 
-  <!-- Custom SVG Logo for Chrome URL Bar -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -36,7 +35,7 @@
         <button id="installBtn" onclick="installPWA()" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
           <i class="fa-solid fa-download"></i> Install
         </button>
-        <button onclick="openSyncModal()" class="flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition" title="Configure or Share Sync Link">
+        <button onclick="openSyncModal()" class="flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           <i class="fa-solid fa-link"></i> <span class="hidden sm:inline">Sync Setup</span>
         </button>
         <button onclick="syncFromSheet(true)" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
@@ -73,7 +72,7 @@
         </div>
         <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center sm:text-left">
           <div class="bg-white/10 rounded-xl p-2.5 sm:p-3">
-            <p class="text-[11px] text-indigo-100">Total Expense</p>
+            <p class="text-[11px] text-indigo-100">Daily Expense</p>
             <p class="text-lg sm:text-2xl font-extrabold mt-0.5" id="dashTotalAmount">₹0</p>
           </div>
           <div class="bg-white/10 rounded-xl p-2.5 sm:p-3">
@@ -87,6 +86,70 @@
         </div>
       </div>
 
+      <!-- GAS CYLINDER & ROOM RENT QUICK WIDGETS (ON DASHBOARD) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- 1. Gas Cylinder Tracker Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-base">
+                <i class="fa-solid fa-fire-flame-simple"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Gas Cylinder Tracker</h3>
+                <p class="text-[11px] text-slate-500" id="dashGasLastInfo">No cylinder recorded yet</p>
+              </div>
+            </div>
+            <button onclick="openGasModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
+              + Add Gas
+            </button>
+          </div>
+
+          <div class="bg-orange-50/80 border border-orange-100 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-orange-700">Next Cylinder Turn</p>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5" id="dashGasNextTurn">Kaushal Kumar / Nakul Kumar</p>
+            </div>
+            <button onclick="switchTab('report')" class="text-[11px] font-bold text-orange-700 hover:underline">History →</button>
+          </div>
+        </div>
+
+        <!-- 2. Room Rent Tracker Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base">
+                <i class="fa-solid fa-house-chimney"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Room Rent (<span id="dashRentMonthName">Current</span>)</h3>
+                <p class="text-[11px] text-slate-500">Monthly roommate & owner status</p>
+              </div>
+            </div>
+            <button onclick="openRentModal(getCurrentMonthStr())" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
+              Manage Rent
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+            <div id="dashRentKaushalBox" class="p-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-800">
+              <p class="font-semibold">Kaushal</p>
+              <p class="font-extrabold mt-0.5" id="dashRentKaushalStatus">DUE</p>
+            </div>
+            <div id="dashRentNakulBox" class="p-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-800">
+              <p class="font-semibold">Nakul</p>
+              <p class="font-extrabold mt-0.5" id="dashRentNakulStatus">DUE</p>
+            </div>
+            <div id="dashRentOwnerBox" class="p-2 rounded-xl border bg-amber-50 border-amber-200 text-amber-800">
+              <p class="font-semibold">To Owner</p>
+              <p class="font-extrabold mt-0.5" id="dashRentOwnerStatus">PENDING</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
       <!-- 2-STEP QUICK EXPENSE BOX -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
@@ -98,7 +161,7 @@
           <button onclick="resetExpenseForm()" class="text-xs text-rose-600 hover:underline font-semibold">Reset</button>
         </div>
 
-        <!-- STEP 1: Category-wise Item List with '+' Button & Live Total -->
+        <!-- STEP 1 -->
         <div id="expenseStep1" class="p-4 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <p class="text-xs text-slate-500">Tap <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-indigo-100 text-indigo-700 font-bold">+</span> next to an item to enter its price:</p>
@@ -108,9 +171,8 @@
             </div>
           </div>
 
-          <div id="dashboardCategoriesContainer" class="space-y-4 max-h-[50vh] overflow-y-auto pr-1"></div>
+          <div id="dashboardCategoriesContainer" class="space-y-4 max-h-[48vh] overflow-y-auto pr-1"></div>
 
-          <!-- Sticky Live Total & Submit Bar -->
           <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3 bg-white">
             <div>
               <p class="text-[11px] font-medium text-slate-500">Live Total (<span id="selectedItemsCount">0</span> items)</p>
@@ -122,7 +184,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: Paid By ("Kaushal Kumar" or "Nakul Kumar") -->
+        <!-- STEP 2 -->
         <div id="expenseStep2" class="hidden p-4 sm:p-6 space-y-5">
           <div class="flex items-center justify-between">
             <button onclick="backToStep1()" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
@@ -174,7 +236,7 @@
       <!-- Recent Transactions -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Recent Expenses</h3>
+          <h3 class="text-sm font-bold text-slate-800">Recent Daily Expenses</h3>
           <button onclick="switchTab('report')" class="text-xs font-semibold text-indigo-600 hover:underline">View Full Report</button>
         </div>
         <div id="recentTransactionsList" class="divide-y divide-slate-100 text-xs"></div>
@@ -198,7 +260,7 @@
       <!-- Live Comparison Card -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-800">Kaushal vs Nakul — Live Standing</h3>
+          <h3 class="text-sm font-bold text-slate-800">Kaushal vs Nakul — Daily Expense Standing</h3>
           <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800" id="repTotalPill">Total: ₹0</span>
         </div>
 
@@ -217,6 +279,37 @@
           <i class="fa-solid fa-scale-balanced text-amber-400 text-base"></i>
           <span id="repDifferenceText">Both roommates have spent equally (₹0 difference).</span>
         </div>
+      </div>
+
+      <!-- ROOM RENT & GAS CYLINDER REPORT SECTION (INSIDE MONTHLY REPORT) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Monthly Room Rent Status & History -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-house-chimney text-teal-600 mr-1.5"></i>Room Rent Status</h3>
+            <button onclick="openRentModal(document.getElementById('reportMonthSelect').value)" class="text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg">
+              Update Rent
+            </button>
+          </div>
+          <div id="repRentDetailsBox" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Gas Cylinder Complete History & Next Turn -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-fire-flame-simple text-orange-600 mr-1.5"></i>Gas Cylinder History</h3>
+            <button onclick="openGasModal()" class="text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg">
+              + Add Gas
+            </button>
+          </div>
+          <div class="bg-orange-50 border border-orange-100 rounded-xl p-2.5 text-xs flex justify-between items-center">
+            <span class="font-semibold text-orange-800">Next Booking Turn:</span>
+            <span class="font-extrabold text-slate-900" id="repGasNextTurn">—</span>
+          </div>
+          <div id="repGasHistoryList" class="divide-y divide-slate-100 max-h-48 overflow-y-auto text-xs"></div>
+        </div>
+
       </div>
 
       <!-- Date-wise Calendar -->
@@ -281,7 +374,6 @@
           </div>
         </div>
 
-        <!-- Person Split for this Item -->
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
             <span class="font-semibold text-slate-600">Kaushal Kumar (All-Time)</span>
@@ -294,7 +386,6 @@
         </div>
       </div>
 
-      <!-- Full Chronological Table/List of Item Purchases -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <h3 class="text-sm font-bold text-slate-800 mb-3">Complete Purchase History (<span id="histCount">0</span> entries)</h3>
         <div id="histTimelineList" class="divide-y divide-slate-100"></div>
@@ -322,7 +413,101 @@
 
   </main>
 
-  <!-- Sync Setup & Magic Share Link Modal -->
+  <!-- ==================== MODAL 1: GAS CYLINDER ENTRY ==================== -->
+  <div id="gasModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-fire-flame-simple text-orange-600 mr-1.5"></i>Record Gas Cylinder</h3>
+        <button onclick="closeGasModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Booking / Delivery Date:</label>
+          <input type="date" id="gasDateInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-orange-600" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Cylinder Price (₹):</label>
+          <input type="number" id="gasPriceInput" placeholder="e.g. 950" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm focus:outline-none focus:border-orange-600" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1.5">Who paid for this cylinder?</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="saveGasCylinder('Kaushal Kumar')" class="p-3 rounded-xl border-2 border-indigo-200 hover:border-indigo-600 bg-indigo-50/50 hover:bg-indigo-600 hover:text-white font-bold transition">
+              Kaushal Kumar
+            </button>
+            <button onclick="saveGasCylinder('Nakul Kumar')" class="p-3 rounded-xl border-2 border-emerald-200 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-600 hover:text-white font-bold transition">
+              Nakul Kumar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ROOM RENT MANAGER ==================== -->
+  <div id="rentModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-house-chimney text-teal-600 mr-1.5"></i>Room Rent (<span id="rentModalMonthLabel">Month</span>)</h3>
+        <button onclick="closeRentModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <input type="hidden" id="rentModalMonthKey" />
+
+      <div class="space-y-3 text-xs">
+        <!-- Kaushal Rent Box -->
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-800 flex items-center gap-2">
+              <input type="checkbox" id="rentKaushalCheck" class="w-4 h-4 accent-indigo-600" />
+              Kaushal Kumar Paid Rent
+            </label>
+            <input type="number" id="rentKaushalAmt" placeholder="Amount ₹" class="w-24 border border-slate-300 rounded-lg px-2 py-1 font-bold text-right bg-white" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>Payment Date:</span>
+            <input type="date" id="rentKaushalDate" class="border border-slate-200 rounded px-2 py-0.5 bg-white" />
+          </div>
+        </div>
+
+        <!-- Nakul Rent Box -->
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-800 flex items-center gap-2">
+              <input type="checkbox" id="rentNakulCheck" class="w-4 h-4 accent-emerald-600" />
+              Nakul Kumar Paid Rent
+            </label>
+            <input type="number" id="rentNakulAmt" placeholder="Amount ₹" class="w-24 border border-slate-300 rounded-lg px-2 py-1 font-bold text-right bg-white" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>Payment Date:</span>
+            <input type="date" id="rentNakulDate" class="border border-slate-200 rounded px-2 py-0.5 bg-white" />
+          </div>
+        </div>
+
+        <!-- Owner Payment Box -->
+        <div class="p-3 rounded-xl border-2 border-teal-200 bg-teal-50/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-teal-900 flex items-center gap-2">
+              <input type="checkbox" id="rentOwnerCheck" class="w-4 h-4 accent-teal-600" />
+              Rent Paid to Room Owner
+            </label>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-teal-800">
+            <span>Owner Payment Date:</span>
+            <input type="date" id="rentOwnerDate" class="border border-teal-200 rounded px-2 py-0.5 bg-white" />
+          </div>
+        </div>
+
+        <button onclick="saveRoomRent()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+          Save Room Rent Status
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SYNC SETUP & MAGIC LINK ==================== -->
   <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -340,7 +525,7 @@
 
       <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3.5 space-y-2">
         <p class="text-xs font-bold text-indigo-900">Easy Multi-Device Sync Link</p>
-        <p class="text-[11px] text-indigo-700">Copy this Magic Link and open it on your phone or your roommate's phone—it will auto-connect without any setup:</p>
+        <p class="text-[11px] text-indigo-700">Copy this Magic Link and open it on any phone or laptop to auto-connect:</p>
         <button onclick="copyMagicSyncLink()" class="w-full bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-copy"></i> Copy Magic Device Sync Link
         </button>
@@ -368,7 +553,6 @@
   <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
   <script>
-    // Optional: Paste your Google Apps Script URL below, OR configure it directly inside the app via "Sync Setup"
     const DEFAULT_API_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
 
     function getApiUrl() {
@@ -389,9 +573,11 @@
         "Vegetables & Fruits": ["Potatoes", "Onions", "Tomatoes", "Green Veggies"],
         "Groceries & Ration": ["Atta (Flour)", "Rice", "Dal", "Oil & Spices"],
         "Dairy & Breakfast": ["Milk", "Bread", "Eggs", "Tea & Sugar"],
-        "Bills & Room": ["Electricity Bill", "Gas Cylinder", "Wi-Fi", "Cleaning Supplies"]
+        "Bills & Room": ["Electricity Bill", "Wi-Fi", "Cleaning Supplies"]
       },
       expenses: JSON.parse(localStorage.getItem("rk_expenses")) || [],
+      gasLogs: JSON.parse(localStorage.getItem("rk_gasLogs")) || [],
+      rentLogs: JSON.parse(localStorage.getItem("rk_rentLogs")) || {},
       openInputs: {},
       draftPrices: {},
       selectedDateForCal: getTodayStr()
@@ -479,10 +665,7 @@
       document.getElementById("apiUrlInput").value = getApiUrl();
       document.getElementById("syncModal").classList.remove("hidden");
     }
-
-    function closeSyncModal() {
-      document.getElementById("syncModal").classList.add("hidden");
-    }
+    function closeSyncModal() { document.getElementById("syncModal").classList.add("hidden"); }
 
     function saveApiUrlFromModal() {
       const val = document.getElementById("apiUrlInput").value.trim();
@@ -497,52 +680,28 @@
 
     function copyMagicSyncLink() {
       const api = document.getElementById("apiUrlInput").value.trim() || getApiUrl();
-      if (!api) {
-        showToast("Save your Google Script URL first!");
-        return;
-      }
+      if (!api) { showToast("Save your Google Script URL first!"); return; }
       const magicUrl = `${window.location.origin}${window.location.pathname}?api=${encodeURIComponent(api)}`;
-      navigator.clipboard.writeText(magicUrl).then(() => {
-        showToast("Magic Sync Link copied! Send it to your roommate.");
-      });
+      navigator.clipboard.writeText(magicUrl).then(() => showToast("Magic Sync Link copied!"));
     }
 
-    // ==================== DUAL-FALLBACK GOOGLE SHEET SYNC ====================
+    // ==================== GOOGLE SHEET SYNC ====================
     function jsonpRequest(url) {
       return new Promise((resolve, reject) => {
         const cbName = "rk_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
         const script = document.createElement("script");
-        const timer = setTimeout(() => {
-          delete window[cbName];
-          script.remove();
-          reject(new Error("JSONP Timeout"));
-        }, 12000);
-
-        window[cbName] = (data) => {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-          resolve(data);
-        };
-
+        const timer = setTimeout(() => { delete window[cbName]; script.remove(); reject(new Error("Timeout")); }, 12000);
+        window[cbName] = (data) => { clearTimeout(timer); delete window[cbName]; script.remove(); resolve(data); };
         const sep = url.includes("?") ? "&" : "?";
         script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-        script.onerror = () => {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-          reject(new Error("JSONP Network Error"));
-        };
+        script.onerror = () => { clearTimeout(timer); delete window[cbName]; script.remove(); reject(new Error("Error")); };
         document.body.appendChild(script);
       });
     }
 
     async function syncFromSheet(showNotification = false) {
       const apiUrl = getApiUrl();
-      if (!apiUrl) {
-        renderAll();
-        return;
-      }
+      if (!apiUrl) { renderAll(); return; }
       const icon = document.getElementById("syncIcon");
       icon.classList.add("fa-spin");
 
@@ -551,8 +710,7 @@
         try {
           const res = await fetch(`${apiUrl}?t=${Date.now()}`, { method: "GET", redirect: "follow" });
           data = await res.json();
-        } catch (fetchErr) {
-          // Fallback to JSONP if browser blocks fetch CORS
+        } catch (e) {
           data = await jsonpRequest(apiUrl);
         }
 
@@ -564,20 +722,23 @@
           if (Array.isArray(data.expenses)) {
             state.expenses = data.expenses.map(e => {
               const cleanDate = normalizeDate(e.date);
-              return {
-                ...e,
-                date: cleanDate,
-                month: cleanDate.slice(0, 7),
-                amount: Number(e.amount) || 0
-              };
+              return { ...e, date: cleanDate, month: cleanDate.slice(0, 7), amount: Number(e.amount) || 0 };
             });
             localStorage.setItem("rk_expenses", JSON.stringify(state.expenses));
           }
+          if (Array.isArray(data.gasLogs)) {
+            state.gasLogs = data.gasLogs.map(g => ({ ...g, date: normalizeDate(g.date), amount: Number(g.amount) || 0 }));
+            localStorage.setItem("rk_gasLogs", JSON.stringify(state.gasLogs));
+          }
+          if (data.rentLogs && typeof data.rentLogs === "object") {
+            state.rentLogs = data.rentLogs;
+            localStorage.setItem("rk_rentLogs", JSON.stringify(state.rentLogs));
+          }
           renderAll();
-          if (showNotification) showToast(`Synced! (${state.expenses.length} total records)`);
+          if (showNotification) showToast(`Synced! (${state.expenses.length} expenses loaded)`);
         }
       } catch (err) {
-        if (showNotification) showToast("Sync failed. Check Sync Setup URL & permissions.");
+        if (showNotification) showToast("Sync failed. Check Sync Setup URL.");
       } finally {
         icon.classList.remove("fa-spin");
       }
@@ -591,18 +752,193 @@
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action,
-            items: action === "addExpenses" ? payloadObj : undefined,
-            categories: action === "saveCategories" ? payloadObj : undefined
-          })
+          body: JSON.stringify({ action, data: payloadObj })
         });
       } catch (err) {
-        // Fallback GET write via JSONP if POST fails on strict mobile webviews
         const encoded = encodeURIComponent(JSON.stringify(payloadObj));
         await jsonpRequest(`${apiUrl}?action=${action}&payload=${encoded}`).catch(() => {});
       }
       await syncFromSheet(false);
+    }
+
+    // ==================== GAS CYLINDER LOGIC ====================
+    function getGasSummary() {
+      const sorted = [...state.gasLogs].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      if (sorted.length === 0) {
+        return { last: null, nextPerson: "Kaushal Kumar (or Nakul Kumar)", sorted: [] };
+      }
+      const last = sorted[0];
+      const nextPerson = last.person === "Kaushal Kumar" ? "Nakul Kumar" : "Kaushal Kumar";
+      return { last, nextPerson, sorted };
+    }
+
+    function renderGasWidgets() {
+      const { last, nextPerson, sorted } = getGasSummary();
+      const lastInfoEl = document.getElementById("dashGasLastInfo");
+      const nextTurnEl = document.getElementById("dashGasNextTurn");
+      const repNextEl = document.getElementById("repGasNextTurn");
+      const repListEl = document.getElementById("repGasHistoryList");
+
+      if (!last) {
+        lastInfoEl.textContent = "No cylinder recorded yet";
+        nextTurnEl.textContent = "Either Roommate";
+        repNextEl.textContent = "Either Roommate";
+        repListEl.innerHTML = `<p class="text-slate-400 py-3 text-center">No gas cylinder purchases recorded yet.</p>`;
+      } else {
+        const prettyDate = new Date(last.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        lastInfoEl.innerHTML = `Last: <b>${last.person}</b> on ${prettyDate} (₹${last.amount})`;
+        nextTurnEl.textContent = nextPerson;
+        repNextEl.textContent = nextPerson;
+
+        repListEl.innerHTML = sorted.map((g, idx) => {
+          const dStr = new Date(g.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+          return `
+            <div class="py-2 flex items-center justify-between">
+              <div>
+                <p class="font-bold text-slate-800">${g.person} ${idx === 0 ? '<span class="text-[10px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded ml-1">Latest</span>' : ''}</p>
+                <p class="text-[11px] text-slate-500">${dStr}</p>
+              </div>
+              <span class="font-extrabold text-slate-900">₹${g.amount}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function openGasModal() {
+      document.getElementById("gasDateInput").value = getTodayStr();
+      document.getElementById("gasPriceInput").value = "";
+      document.getElementById("gasModal").classList.remove("hidden");
+    }
+    function closeGasModal() { document.getElementById("gasModal").classList.add("hidden"); }
+
+    async function saveGasCylinder(personName) {
+      const dateVal = document.getElementById("gasDateInput").value || getTodayStr();
+      const priceVal = parseFloat(document.getElementById("gasPriceInput").value);
+      if (isNaN(priceVal) || priceVal <= 0) {
+        showToast("Please enter valid cylinder price!");
+        return;
+      }
+      const entry = { id: `gas_${Date.now()}`, date: dateVal, person: personName, amount: priceVal };
+      state.gasLogs.push(entry);
+      localStorage.setItem("rk_gasLogs", JSON.stringify(state.gasLogs));
+      closeGasModal();
+      renderGasWidgets();
+      showToast(`Gas cylinder (₹${priceVal}) saved under ${personName}!`);
+      await pushToSheet("addGas", entry);
+    }
+
+    // ==================== ROOM RENT LOGIC ====================
+    function getRentForMonth(monthStr) {
+      return state.rentLogs[monthStr] || {
+        month: monthStr,
+        kaushalPaid: false, kaushalAmt: 0, kaushalDate: "",
+        nakulPaid: false, nakulAmt: 0, nakulDate: "",
+        ownerPaid: false, ownerDate: ""
+      };
+    }
+
+    function renderRentWidgets() {
+      const curM = getCurrentMonthStr();
+      const monthName = new Date(curM + "-01").toLocaleString("en-US", { month: "short", year: "numeric" });
+      document.getElementById("dashRentMonthName").textContent = monthName;
+
+      const r = getRentForMonth(curM);
+
+      // Dashboard Badges
+      const kBox = document.getElementById("dashRentKaushalBox");
+      const kStat = document.getElementById("dashRentKaushalStatus");
+      kBox.className = r.kaushalPaid ? "p-2 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800" : "p-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-800";
+      kStat.textContent = r.kaushalPaid ? `PAID (₹${r.kaushalAmt})` : "DUE";
+
+      const nBox = document.getElementById("dashRentNakulBox");
+      const nStat = document.getElementById("dashRentNakulStatus");
+      nBox.className = r.nakulPaid ? "p-2 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800" : "p-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-800";
+      nStat.textContent = r.nakulPaid ? `PAID (₹${r.nakulAmt})` : "DUE";
+
+      const oBox = document.getElementById("dashRentOwnerBox");
+      const oStat = document.getElementById("dashRentOwnerStatus");
+      oBox.className = r.ownerPaid ? "p-2 rounded-xl border bg-teal-50 border-teal-200 text-teal-800" : "p-2 rounded-xl border bg-amber-50 border-amber-200 text-amber-800";
+      oStat.textContent = r.ownerPaid ? "PAID" : "PENDING";
+
+      // Monthly Report Rent Details Box
+      const repM = document.getElementById("reportMonthSelect").value || curM;
+      const rr = getRentForMonth(repM);
+      const repBox = document.getElementById("repRentDetailsBox");
+      repBox.innerHTML = `
+        <div class="p-2.5 rounded-xl border ${rr.kaushalPaid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">Kaushal Kumar</p>
+            <p class="text-[11px] text-slate-500">${rr.kaushalPaid ? `Paid ₹${rr.kaushalAmt} on ${rr.kaushalDate || repM}` : 'Rent Due for this month'}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded font-extrabold text-[11px] ${rr.kaushalPaid ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${rr.kaushalPaid ? 'PAID' : 'DUE'}</span>
+        </div>
+
+        <div class="p-2.5 rounded-xl border ${rr.nakulPaid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">Nakul Kumar</p>
+            <p class="text-[11px] text-slate-500">${rr.nakulPaid ? `Paid ₹${rr.nakulAmt} on ${rr.nakulDate || repM}` : 'Rent Due for this month'}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded font-extrabold text-[11px] ${rr.nakulPaid ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${rr.nakulPaid ? 'PAID' : 'DUE'}</span>
+        </div>
+
+        <div class="p-2.5 rounded-xl border ${rr.ownerPaid ? 'bg-teal-50 border-teal-200' : 'bg-amber-50 border-amber-200'} flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">Owner Rent Handover</p>
+            <p class="text-[11px] text-slate-500">${rr.ownerPaid ? `Paid to Owner on ${rr.ownerDate || repM}` : 'Not yet paid to Owner'}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded font-extrabold text-[11px] ${rr.ownerPaid ? 'bg-teal-700 text-white' : 'bg-amber-600 text-white'}">${rr.ownerPaid ? 'PAID' : 'PENDING'}</span>
+        </div>
+      `;
+    }
+
+    function openRentModal(monthKey) {
+      const m = monthKey || getCurrentMonthStr();
+      const r = getRentForMonth(m);
+      const label = new Date(m + "-01").toLocaleString("en-US", { month: "long", year: "numeric" });
+
+      document.getElementById("rentModalMonthKey").value = m;
+      document.getElementById("rentModalMonthLabel").textContent = label;
+
+      document.getElementById("rentKaushalCheck").checked = r.kaushalPaid;
+      document.getElementById("rentKaushalAmt").value = r.kaushalAmt || "";
+      document.getElementById("rentKaushalDate").value = r.kaushalDate || getTodayStr();
+
+      document.getElementById("rentNakulCheck").checked = r.nakulPaid;
+      document.getElementById("rentNakulAmt").value = r.nakulAmt || "";
+      document.getElementById("rentNakulDate").value = r.nakulDate || getTodayStr();
+
+      document.getElementById("rentOwnerCheck").checked = r.ownerPaid;
+      document.getElementById("rentOwnerDate").value = r.ownerDate || getTodayStr();
+
+      document.getElementById("rentModal").classList.remove("hidden");
+    }
+    function closeRentModal() { document.getElementById("rentModal").classList.add("hidden"); }
+
+    async function saveRoomRent() {
+      const m = document.getElementById("rentModalMonthKey").value;
+      const kPaid = document.getElementById("rentKaushalCheck").checked;
+      const nPaid = document.getElementById("rentNakulCheck").checked;
+      const oPaid = document.getElementById("rentOwnerCheck").checked;
+
+      const updated = {
+        month: m,
+        kaushalPaid: kPaid,
+        kaushalAmt: Number(document.getElementById("rentKaushalAmt").value) || 0,
+        kaushalDate: kPaid ? (document.getElementById("rentKaushalDate").value || getTodayStr()) : "",
+        nakulPaid: nPaid,
+        nakulAmt: Number(document.getElementById("rentNakulAmt").value) || 0,
+        nakulDate: nPaid ? (document.getElementById("rentNakulDate").value || getTodayStr()) : "",
+        ownerPaid: oPaid,
+        ownerDate: oPaid ? (document.getElementById("rentOwnerDate").value || getTodayStr()) : ""
+      };
+
+      state.rentLogs[m] = updated;
+      localStorage.setItem("rk_rentLogs", JSON.stringify(state.rentLogs));
+      closeRentModal();
+      renderRentWidgets();
+      showToast("Room Rent status updated!");
+      await pushToSheet("saveRent", updated);
     }
 
     // ==================== NAVIGATION ====================
@@ -613,13 +949,11 @@
 
       ["dashboard", "report", "list"].forEach(t => {
         const active = (t === tab) || (t === "report" && tab === "item-history");
-        const deskBtn = document.getElementById(`desk-tab-${t}`);
-        deskBtn.className = active
+        document.getElementById(`desk-tab-${t}`).className = active
           ? "py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2"
           : "py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2";
 
-        const mobBtn = document.getElementById(`mob-tab-${t}`);
-        mobBtn.className = active
+        document.getElementById(`mob-tab-${t}`).className = active
           ? "flex flex-col items-center gap-1 text-indigo-600 text-xs font-bold"
           : "flex flex-col items-center gap-1 text-slate-400 text-xs font-semibold";
       });
@@ -655,7 +989,7 @@
       const recentBox = document.getElementById("recentTransactionsList");
       const sorted = [...monthly].reverse().slice(0, 6);
       if (sorted.length === 0) {
-        recentBox.innerHTML = `<p class="text-slate-400 py-3 text-center">No expenses recorded for this month yet.</p>`;
+        recentBox.innerHTML = `<p class="text-slate-400 py-3 text-center">No daily expenses recorded for this month yet.</p>`;
       } else {
         recentBox.innerHTML = sorted.map(e => `
           <div class="py-2.5 flex items-center justify-between">
@@ -714,18 +1048,14 @@
         `;
       });
 
-      container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No matching items found. Add items in List Manager.</p>`;
+      container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No matching items found.</p>`;
       recalculateLiveTotal();
     }
 
     function toggleItemPriceBox(cat, item) {
       const key = `${cat}||${item}`;
-      if (state.openInputs[key]) {
-        delete state.openInputs[key];
-        delete state.draftPrices[key];
-      } else {
-        state.openInputs[key] = true;
-      }
+      if (state.openInputs[key]) { delete state.openInputs[key]; delete state.draftPrices[key]; }
+      else { state.openInputs[key] = true; }
       renderDashboardList();
       if (state.openInputs[key]) {
         const inp = document.getElementById(`input-${btoa(encodeURIComponent(key))}`);
@@ -750,10 +1080,7 @@
 
     function goToStep2() {
       const keys = Object.keys(state.draftPrices);
-      if (keys.length === 0) {
-        showToast("Please enter price for at least 1 item first.");
-        return;
-      }
+      if (keys.length === 0) { showToast("Enter price for at least 1 item first."); return; }
       document.getElementById("expenseStep1").classList.add("hidden");
       document.getElementById("expenseStep2").classList.remove("hidden");
       document.getElementById("stepBadge1").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700";
@@ -792,15 +1119,7 @@
 
       const newEntries = keys.map((k, idx) => {
         const [category, item] = k.split("||");
-        return {
-          id: `${Date.now()}_${idx}`,
-          date: dateVal,
-          month: monthVal,
-          person: personName,
-          category,
-          item,
-          amount: state.draftPrices[k]
-        };
+        return { id: `${Date.now()}_${idx}`, date: dateVal, month: monthVal, person: personName, category, item, amount: state.draftPrices[k] };
       });
 
       state.expenses.push(...newEntries);
@@ -818,7 +1137,7 @@
     function populateMonthDropdown() {
       const select = document.getElementById("reportMonthSelect");
       const currentM = getCurrentMonthStr();
-      const monthsSet = new Set([currentM, ...state.expenses.map(e => e.month)]);
+      const monthsSet = new Set([currentM, ...state.expenses.map(e => e.month), ...Object.keys(state.rentLogs)]);
       const sortedMonths = Array.from(monthsSet).sort().reverse();
 
       const prevVal = select.value;
@@ -844,18 +1163,15 @@
 
       const diff = Math.abs(kaushal - nakul);
       const diffText = document.getElementById("repDifferenceText");
-      if (diff === 0) {
-        diffText.textContent = "Both roommates have spent equally this month (₹0 difference).";
-      } else if (kaushal > nakul) {
-        diffText.textContent = `Kaushal Kumar has spent ₹${diff} more than Nakul Kumar.`;
-      } else {
-        diffText.textContent = `Nakul Kumar has spent ₹${diff} more than Kaushal Kumar.`;
-      }
+      if (diff === 0) diffText.textContent = "Both roommates have spent equally this month (₹0 difference).";
+      else if (kaushal > nakul) diffText.textContent = `Kaushal Kumar has spent ₹${diff} more than Nakul Kumar.`;
+      else diffText.textContent = `Nakul Kumar has spent ₹${diff} more than Kaushal Kumar.`;
 
-      // Category & Item Aggregation
+      renderRentWidgets();
+      renderGasWidgets();
+
       const catTotals = {};
-      const itemMap = {}; // key: "item||category"
-
+      const itemMap = {};
       filtered.forEach(e => {
         catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
         const k = `${e.item}||${e.category}`;
@@ -867,23 +1183,17 @@
       const catContainer = document.getElementById("categoryReportList");
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       catContainer.innerHTML = catEntries.length === 0
-        ? `<p class="text-xs text-slate-400">No expenses recorded for this month.</p>`
+        ? `<p class="text-xs text-slate-400">No daily expenses recorded for this month.</p>`
         : catEntries.map(([cat, amt]) => {
             const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
             return `
               <div>
-                <div class="flex justify-between text-xs font-semibold mb-1">
-                  <span>${cat}</span>
-                  <span>₹${amt} (${pct}%)</span>
-                </div>
-                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div class="bg-indigo-600 h-full rounded-full" style="width: ${pct}%"></div>
-                </div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>${cat}</span><span>₹${amt} (${pct}%)</span></div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full rounded-full" style="width: ${pct}%"></div></div>
               </div>
             `;
           }).join("");
 
-      // Clickable Item-wise List -> Opens Item History Page
       const itemContainer = document.getElementById("itemReportList");
       const itemEntries = Object.values(itemMap).sort((a, b) => b.amount - a.amount);
       itemContainer.innerHTML = itemEntries.length === 0
@@ -907,46 +1217,35 @@
 
     function openItemHistory(itemName, categoryName) {
       const selectedMonth = document.getElementById("reportMonthSelect").value || getCurrentMonthStr();
-      const allMatches = state.expenses
-        .filter(e => e.item.toLowerCase() === itemName.toLowerCase())
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      const monthTotal = allMatches.filter(e => e.month === selectedMonth).reduce((s, e) => s + e.amount, 0);
-      const allTimeTotal = allMatches.reduce((s, e) => s + e.amount, 0);
-      const kaushalTotal = allMatches.filter(e => e.person === "Kaushal Kumar").reduce((s, e) => s + e.amount, 0);
-      const nakulTotal = allMatches.filter(e => e.person === "Nakul Kumar").reduce((s, e) => s + e.amount, 0);
+      const allMatches = state.expenses.filter(e => e.item.toLowerCase() === itemName.toLowerCase()).sort((a, b) => b.date.localeCompare(a.date));
 
       document.getElementById("histCategoryBadge").textContent = categoryName;
       document.getElementById("histItemTitle").textContent = itemName;
-      document.getElementById("histMonthTotal").textContent = `₹${monthTotal}`;
-      document.getElementById("histAllTimeTotal").textContent = `₹${allTimeTotal}`;
-      document.getElementById("histKaushalTotal").textContent = `₹${kaushalTotal}`;
-      document.getElementById("histNakulTotal").textContent = `₹${nakulTotal}`;
+      document.getElementById("histMonthTotal").textContent = `₹${allMatches.filter(e => e.month === selectedMonth).reduce((s, e) => s + e.amount, 0)}`;
+      document.getElementById("histAllTimeTotal").textContent = `₹${allMatches.reduce((s, e) => s + e.amount, 0)}`;
+      document.getElementById("histKaushalTotal").textContent = `₹${allMatches.filter(e => e.person === "Kaushal Kumar").reduce((s, e) => s + e.amount, 0)}`;
+      document.getElementById("histNakulTotal").textContent = `₹${allMatches.filter(e => e.person === "Nakul Kumar").reduce((s, e) => s + e.amount, 0)}`;
       document.getElementById("histCount").textContent = allMatches.length;
 
       const listEl = document.getElementById("histTimelineList");
-      if (allMatches.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No history found for this item.</p>`;
-      } else {
-        listEl.innerHTML = allMatches.map(e => {
-          const prettyDate = new Date(e.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-          const isKaushal = e.person === "Kaushal Kumar";
-          return `
-            <div class="py-3 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full ${isKaushal ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'} text-xs font-bold flex items-center justify-center">
-                  ${isKaushal ? 'KK' : 'NK'}
+      listEl.innerHTML = allMatches.length === 0
+        ? `<p class="text-xs text-slate-400 py-4 text-center">No history found.</p>`
+        : allMatches.map(e => {
+            const prettyDate = new Date(e.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+            const isKaushal = e.person === "Kaushal Kumar";
+            return `
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full ${isKaushal ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'} text-xs font-bold flex items-center justify-center">${isKaushal ? 'KK' : 'NK'}</div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-800">${prettyDate} <span class="font-normal text-slate-400">(${e.date})</span></p>
+                    <p class="text-[11px] text-slate-500">Paid by <b>${e.person}</b> • ${e.category}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-xs font-bold text-slate-800">${prettyDate} <span class="font-normal text-slate-400">(${e.date})</span></p>
-                  <p class="text-[11px] text-slate-500">Paid by <b>${e.person}</b> • ${e.category}</p>
-                </div>
+                <span class="text-sm font-extrabold text-slate-900">₹${e.amount}</span>
               </div>
-              <span class="text-sm font-extrabold text-slate-900">₹${e.amount}</span>
-            </div>
-          `;
-        }).join("");
-      }
+            `;
+          }).join("");
 
       switchTab("item-history");
     }
@@ -957,13 +1256,9 @@
       const daysInMonth = new Date(year, month, 0).getDate();
 
       const dailyTotals = {};
-      monthExpenses.forEach(e => {
-        dailyTotals[e.date] = (dailyTotals[e.date] || 0) + e.amount;
-      });
+      monthExpenses.forEach(e => { dailyTotals[e.date] = (dailyTotals[e.date] || 0) + e.amount; });
 
-      if (!state.selectedDateForCal.startsWith(monthStr)) {
-        state.selectedDateForCal = `${monthStr}-01`;
-      }
+      if (!state.selectedDateForCal.startsWith(monthStr)) state.selectedDateForCal = `${monthStr}-01`;
 
       const grid = document.getElementById("calendarGrid");
       let cells = "";
@@ -991,15 +1286,12 @@
       const box = document.getElementById("selectedDateItems");
 
       if (dayItems.length === 0) {
-        box.innerHTML = `<p class="text-slate-400">No expenses recorded on this date.</p>`;
+        box.innerHTML = `<p class="text-slate-400">No daily expenses recorded on this date.</p>`;
       } else {
         const daySum = dayItems.reduce((s, e) => s + e.amount, 0);
         box.innerHTML = dayItems.map(e => `
           <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
-            <div>
-              <span class="font-bold text-slate-800">${e.item}</span>
-              <span class="text-[11px] text-slate-500 ml-1">(${e.category} • <b>${e.person}</b>)</span>
-            </div>
+            <div><span class="font-bold text-slate-800">${e.item}</span> <span class="text-[11px] text-slate-500 ml-1">(${e.category} • <b>${e.person}</b>)</span></div>
             <span class="font-bold text-indigo-600">₹${e.amount}</span>
           </div>
         `).join("") + `<div class="text-right font-bold text-slate-800 pt-1">Day Total: ₹${daySum}</div>`;
@@ -1017,23 +1309,17 @@
               <i class="fa-solid fa-trash-can mr-1"></i> Delete Category
             </button>
           </div>
-
           <div class="flex flex-wrap gap-2">
             ${state.categories[cat].map(item => `
               <span class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-xl">
                 ${item}
-                <button onclick="deleteItem('${cat.replace(/'/g, "\\'")}', '${item.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button onclick="deleteItem('${cat.replace(/'/g, "\\'")}', '${item.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
               </span>
             `).join("")}
           </div>
-
           <div class="flex gap-2 pt-1">
             <input type="text" id="newItem-${btoa(encodeURIComponent(cat))}" placeholder="Add item to ${cat}..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-600" />
-            <button onclick="addItemToCategory('${cat.replace(/'/g, "\\'")}')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
-              + Add Item
-            </button>
+            <button onclick="addItemToCategory('${cat.replace(/'/g, "\\'")}')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+ Add Item</button>
           </div>
         </div>
       `).join("");
@@ -1042,11 +1328,7 @@
     async function addNewCategory() {
       const inp = document.getElementById("newCategoryInput");
       const name = inp.value.trim();
-      if (!name) return;
-      if (state.categories[name]) {
-        showToast("Category already exists!");
-        return;
-      }
+      if (!name || state.categories[name]) return;
       state.categories[name] = [];
       inp.value = "";
       await saveAndSyncCategories();
@@ -1056,13 +1338,11 @@
     async function addItemToCategory(cat) {
       const inp = document.getElementById(`newItem-${btoa(encodeURIComponent(cat))}`);
       const itemName = inp.value.trim();
-      if (!itemName) return;
-      if (!state.categories[cat].includes(itemName)) {
-        state.categories[cat].push(itemName);
-        inp.value = "";
-        await saveAndSyncCategories();
-        showToast(`Item "${itemName}" added!`);
-      }
+      if (!itemName || state.categories[cat].includes(itemName)) return;
+      state.categories[cat].push(itemName);
+      inp.value = "";
+      await saveAndSyncCategories();
+      showToast(`Item "${itemName}" added!`);
     }
 
     async function deleteItem(cat, item) {
@@ -1085,6 +1365,8 @@
 
     function renderAll() {
       updateDashboardSummary();
+      renderGasWidgets();
+      renderRentWidgets();
       renderDashboardList();
       populateMonthDropdown();
       renderMonthlyReport();
